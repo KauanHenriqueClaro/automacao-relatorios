@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Central de relatórios | Demonstração</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui;color:#173047;background:#f1f5f9;margin:0}header{background:#173047;color:white;padding:24px 7%}main{max-width:960px;margin:32px auto;padding:24px;background:white;border:1px solid #dbe3eb;border-radius:12px}h1{margin:0 0 8px}small{color:#64748b}select{padding:10px;margin:12px 0 24px;border:1px solid #cbd5e1;border-radius:6px}table{border-collapse:collapse;width:100%}td,th{padding:13px;text-align:left;border-bottom:1px solid #dbe3eb}th{background:#e9eff5}a{color:#075985} .alerta{color:#9a3412}@media print{body{background:white}main{border:0;margin:0;max-width:none}header{background:white;color:#173047;padding:12px 24px}}
+</style></head><body><header><h1>Central de relatórios</h1><div>Ambiente de demonstração • dados exclusivamente fictícios</div></header><main id="app"></main>
+<script>
+const dados = [];
+for (const [i,turma] of ['Turma A','Turma B'].entries()) {
+ for (const [j,disciplina] of ['Língua Portuguesa','Matemática','História','Inglês'].entries()) {
+  for (const bimestre of [1,2]) dados.push({id: String(100+i*100+j*10+bimestre),turma,disciplina,bimestre,ano:2026,disponivel: !(i===1 && j===3 && bimestre===2)});
+ }
+}
+const app = document.querySelector('#app');
+const id = new URLSearchParams(location.search).get('id');
+if(id){
+ const r=dados.find(x=>x.id===id);
+ if(!r || !r.disponivel){app.innerHTML='<h2 class="alerta" data-unavailable>Relatório indisponível</h2>';}
+ else {app.innerHTML=`<article data-report-id="${r.id}"><small>DOCUMENTO FICTÍCIO • ID ${r.id}</small><h2 data-discipline>${r.disciplina}</h2><p>${r.turma} | ${r.bimestre}º bimestre | ${r.ano}</p><table><tr><th>Indicador demonstrativo</th><th>Valor simulado</th></tr><tr><td>Atividades previstas</td><td>10</td></tr><tr><td>Atividades realizadas</td><td>8</td></tr></table><p><small>Sem informações de alunos ou instituições reais.</small></p></article>`;}
+}else{
+ app.innerHTML='<h2>Relatórios por turma</h2><label for="turma">Selecione uma turma</label><br><select id="turma"><option>Turma A</option><option>Turma B</option></select><table><thead><tr><th>ID</th><th>Disciplina</th><th>Bimestre</th><th>Ano</th><th>Ação</th></tr></thead><tbody id="lista"></tbody></table>';
+ function atualizar(){const turma=document.querySelector('#turma').value;document.querySelector('#lista').innerHTML=dados.filter(x=>x.turma===turma).map(r=>`<tr data-report-id="${r.id}" data-turma="${r.turma}" data-disciplina="${r.disciplina}" data-bimestre="${r.bimestre}" data-ano="${r.ano}"><td>${r.id}</td><td>${r.disciplina}</td><td>${r.bimestre}º</td><td>${r.ano}</td><td><a href="?id=${r.id}">Visualizar</a></td></tr>`).join('');}
+ document.querySelector('#turma').addEventListener('change',atualizar);atualizar();
+}
+</script></body></html>
